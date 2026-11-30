@@ -18,28 +18,29 @@ export const DURATION = {
   /** Ouverture d'un menu, changement d'onglet. */
   ui: 0.26,
   /** Apparition d'un bloc au défilement. */
-  reveal: 0.7,
+  reveal: 0.9,
 } as const;
 
-/** Ressort des micro-interactions : réponse immédiate, sans rebond appuyé. */
-export const SPRING_PRESS: Transition = { type: 'spring', stiffness: 420, damping: 28, mass: 0.6 };
+/** Ressort des micro-interactions : réponse immédiate, avec un léger rebond. */
+export const SPRING_PRESS: Transition = { type: 'spring', stiffness: 380, damping: 22, mass: 0.6 };
 
 export const TRANSITION_REVEAL: Transition = { duration: DURATION.reveal, ease: EASE_OUT_EXPO };
 export const TRANSITION_EXIT: Transition = { duration: DURATION.micro, ease: EASE_IN_QUART };
 
 /** Décalage entre deux éléments d'un même groupe (grille, liste). */
-export const STAGGER_S = 0.08;
+export const STAGGER_S = 0.12;
 
 /** Distance parcourue par un bloc qui apparaît, en pixels. */
-const REVEAL_OFFSET_PX = 32;
+const REVEAL_OFFSET_PX = 64;
 
 export type RevealVariant = 'up' | 'left' | 'right' | 'scale';
 
 const HIDDEN: Record<RevealVariant, Record<string, number>> = {
-  up: { opacity: 0, y: REVEAL_OFFSET_PX },
+  // Monte ET grandit un peu : le mouvement se lit mieux qu'un simple glissement.
+  up: { opacity: 0, y: REVEAL_OFFSET_PX, scale: 0.97 },
   left: { opacity: 0, x: -REVEAL_OFFSET_PX },
   right: { opacity: 0, x: REVEAL_OFFSET_PX },
-  scale: { opacity: 0, scale: 0.95 },
+  scale: { opacity: 0, scale: 0.88 },
 };
 
 /** Variantes « caché → visible » selon la direction d'entrée. */

@@ -146,7 +146,7 @@ const Skills = () => {
                 <m.div
                   key={skill.name}
                   variants={cardVariants}
-                  whileHover={{ y: -4 }}
+                  whileHover={{ y: -10, scale: 1.02 }}
                   className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-white p-5 transition-shadow duration-320 ease-out-expo hover:shadow-lg"
                 >
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-ink/5">

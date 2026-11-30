@@ -31,21 +31,22 @@ const translations = {
 };
 
 /** Recul du portrait quand on quitte l'accueil, en px (parallaxe douce). */
-const PORTRAIT_PARALLAX_PX = 60;
+const PORTRAIT_PARALLAX_PX = 140;
 
 /** Entrée au chargement : étiquette, titre ligne par ligne, puis texte et boutons. */
 const heroVariants: Variants = {
   hidden: {},
-  visible: { transition: { delayChildren: 0.1, staggerChildren: 0.12 } },
+  visible: { transition: { delayChildren: 0.15, staggerChildren: 0.18 } },
 };
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 48 },
   visible: { opacity: 1, y: 0, transition: TRANSITION_REVEAL },
 };
 /** Chaque ligne du titre monte depuis un masque (overflow-hidden), comme un rideau. */
 const titleLine: Variants = {
-  hidden: { y: '110%' },
-  visible: { y: '0%', transition: { duration: 0.9, ease: EASE_OUT_EXPO } },
+  // Part de sous le masque avec une légère inclinaison, qui se redresse en montant.
+  hidden: { y: '110%', rotate: 4 },
+  visible: { y: '0%', rotate: 0, transition: { duration: 1.2, ease: EASE_OUT_EXPO } },
 };
 
 const Hero = () => {
@@ -75,9 +76,9 @@ const Hero = () => {
       <m.img
         src="/images/profile-cutout.png"
         alt={t.alt}
-        initial={{ scale: 1.04 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 1.2, ease: EASE_OUT_EXPO }}
+        initial={{ scale: 1.12, x: 40 }}
+        animate={{ scale: 1, x: 0 }}
+        transition={{ duration: 1.6, ease: EASE_OUT_EXPO }}
         style={{ y: portraitY, transformOrigin: 'bottom center' }}
         className="pointer-events-none mx-auto min-h-[18rem] w-full max-w-md flex-1 basis-0 select-none object-cover object-top lg:absolute lg:bottom-0 lg:right-0 xl:right-[6%] lg:z-0 lg:mx-0 lg:h-[84%] lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-none lg:basis-auto lg:object-contain lg:object-bottom"
       />
@@ -108,7 +109,7 @@ const Hero = () => {
                 {t.viewWork}
                 <m.span
                   className="inline-flex"
-                  animate={shouldReduce ? undefined : { x: [0, 4, 0] }}
+                  animate={shouldReduce ? undefined : { x: [0, 7, 0] }}
                   transition={{ duration: DURATION.reveal * 2, ease: 'easeInOut', repeat: Infinity, repeatDelay: 1.2 }}
                 >
                   <ArrowRight size={18} />
