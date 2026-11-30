@@ -1,11 +1,29 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { m, type Variants } from 'motion/react';
 import { useLanguage } from './LanguageContext';
-import Reveal from './Reveal';
+import Reveal, { Stagger, StaggerItem } from './Reveal';
+import { DURATION, EASE_OUT_EXPO, SPRING_PRESS } from '../motion/tokens';
 import SectionLabel from './ui/SectionLabel';
 import { projects, type Domain } from './projectsData';
 
 const DOMAIN_ORDER: Domain[] = ['fullstack', 'uiux', 'graphisme'];
+
+/** Survol d'une carte : elle se soulève, son visuel zoome, la flèche part en diagonale. */
+const cardVariants: Variants = {
+  rest: { y: 0 },
+  hover: { y: -6, transition: SPRING_PRESS },
+};
+const zoomVariants = (scale: number): Variants => ({
+  rest: { scale: 1, transition: { duration: DURATION.reveal, ease: EASE_OUT_EXPO } },
+  hover: { scale, transition: { duration: DURATION.reveal, ease: EASE_OUT_EXPO } },
+});
+const IMAGE_ZOOM = zoomVariants(1.05);
+const LOGO_ZOOM = zoomVariants(1.1);
+const arrowVariants: Variants = {
+  rest: { x: 0, y: 0 },
+  hover: { x: 4, y: -4, transition: SPRING_PRESS },
+};
 
 const translations = {
   en: {
@@ -63,79 +81,87 @@ const Projects = () => {
                 <span className="h-px flex-1 bg-ink/10" />
               </Reveal>
 
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                {items.map((project, index) => (
-                  <Reveal
-                    key={project.id}
-                    delay={(index % 4) * 80}
-                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition-all duration-320 ease-out-expo hover:-translate-y-1 hover:shadow-xl"
-                  >
-                    <a
-                      href={project.url}
-                      target={project.url ? '_blank' : undefined}
-                      rel={project.url ? 'noopener noreferrer' : undefined}
-                      className={project.url ? '' : 'pointer-events-none'}
+              <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                {items.map((project) => (
+                  <StaggerItem key={project.id}>
+                    <m.div
+                      initial={false}
+                      animate="rest"
+                      whileHover="hover"
+                      variants={cardVariants}
+                      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition-shadow duration-320 ease-out-expo hover:shadow-xl"
                     >
-                      <div className="relative h-56 overflow-hidden bg-ink/5">
-                        {project.gallery ? (
-                          <div className="grid h-full grid-cols-2 gap-3 p-5">
-                            {project.gallery.map((src) => (
-                              <div
-                                key={src}
-                                className="flex items-center justify-center rounded-xl bg-white p-3 shadow-sm ring-1 ring-ink/10"
-                              >
-                                <img src={src} alt="" loading="lazy" className="max-h-12 w-auto object-contain" />
-                              </div>
-                            ))}
-                          </div>
-                        ) : project.coverLogo && project.logo ? (
-                          <div className="flex h-full items-center justify-center p-8">
-                            <img
-                              src={project.logo}
-                              alt={`Logo ${project.title}`}
+                      <a
+                        href={project.url}
+                        target={project.url ? '_blank' : undefined}
+                        rel={project.url ? 'noopener noreferrer' : undefined}
+                        className={project.url ? '' : 'pointer-events-none'}
+                      >
+                        <div className="relative h-56 overflow-hidden bg-ink/5">
+                          {project.gallery ? (
+                            <div className="grid h-full grid-cols-2 gap-3 p-5">
+                              {project.gallery.map((src) => (
+                                <div
+                                  key={src}
+                                  className="flex items-center justify-center rounded-xl bg-white p-3 shadow-sm ring-1 ring-ink/10"
+                                >
+                                  <img src={src} alt="" loading="lazy" className="max-h-12 w-auto object-contain" />
+                                </div>
+                              ))}
+                            </div>
+                          ) : project.coverLogo && project.logo ? (
+                            <div className="flex h-full items-center justify-center p-8">
+                              <m.img
+                                src={project.logo}
+                                alt={`Logo ${project.title}`}
+                                loading="lazy"
+                                variants={LOGO_ZOOM}
+                                className="max-h-20 w-auto object-contain"
+                              />
+                            </div>
+                          ) : !brokenImages[project.id] ? (
+                            <m.img
+                              src={project.image}
+                              alt={project.title}
                               loading="lazy"
-                              className="max-h-20 w-auto object-contain transition-transform duration-500 ease-out-expo group-hover:scale-110"
+                              variants={IMAGE_ZOOM}
+                              className="h-full w-full object-cover"
+                              onError={() => setBrokenImages((prev) => ({ ...prev, [project.id]: true }))}
                             />
-                          </div>
-                        ) : !brokenImages[project.id] ? (
-                          <img
-                            src={project.image}
-                            alt={project.title}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-500 ease-out-expo group-hover:scale-105"
-                            onError={() => setBrokenImages((prev) => ({ ...prev, [project.id]: true }))}
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center">
-                            <span className="font-display text-5xl uppercase text-ink/30">
-                              {project.title.charAt(0)}
-                            </span>
-                          </div>
-                        )}
-
-                        <div className="absolute right-4 top-4 rounded-full bg-ink/80 px-3 py-1 font-body text-xs font-medium text-white backdrop-blur-sm">
-                          {project.year}
-                        </div>
-                      </div>
-
-                      <div className="flex flex-1 flex-col p-6">
-                        <div className="mb-2 flex items-start justify-between gap-3">
-                          <h4 className="font-display text-lg uppercase leading-tight text-ink">
-                            {project.title}
-                          </h4>
-                          {project.url && (
-                            <ArrowUpRight
-                              size={20}
-                              className="shrink-0 text-ink/40 transition-transform duration-240 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-primary"
-                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              <span className="font-display text-5xl uppercase text-ink/30">
+                                {project.title.charAt(0)}
+                              </span>
+                            </div>
                           )}
+
+                          <div className="absolute right-4 top-4 rounded-full bg-ink/80 px-3 py-1 font-body text-xs font-medium text-white backdrop-blur-sm">
+                            {project.year}
+                          </div>
                         </div>
-                        <p className="font-body text-sm text-ink/60">{project.description[language]}</p>
-                      </div>
-                    </a>
-                  </Reveal>
+
+                        <div className="flex flex-1 flex-col p-6">
+                          <div className="mb-2 flex items-start justify-between gap-3">
+                            <h4 className="font-display text-lg uppercase leading-tight text-ink">
+                              {project.title}
+                            </h4>
+                            {project.url && (
+                              <m.span variants={arrowVariants} className="inline-flex shrink-0">
+                                <ArrowUpRight
+                                  size={20}
+                                  className="text-ink/40 transition-colors duration-240 group-hover:text-primary"
+                                />
+                              </m.span>
+                            )}
+                          </div>
+                          <p className="font-body text-sm text-ink/60">{project.description[language]}</p>
+                        </div>
+                      </a>
+                    </m.div>
+                  </StaggerItem>
                 ))}
-              </div>
+              </Stagger>
             </div>
           );
         })}

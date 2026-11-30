@@ -1,5 +1,9 @@
+import { useRef } from 'react';
 import { Github, Linkedin, Twitter, Instagram, ArrowUp } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
 import { useLanguage } from './LanguageContext';
+import { useRevealTrigger } from '../motion/useRevealTrigger';
+import { EASE_OUT_EXPO, SPRING_PRESS } from '../motion/tokens';
 
 const translations = {
   en: {
@@ -37,12 +41,19 @@ const SOCIAL_LINKS = [
   { icon: <Instagram size={20} />, href: 'https://www.instagram.com/gd_nightmare', label: 'Instagram' },
 ];
 
+/** Survol d'un bouton rond : il se soulève ; appui : il s'enfonce. */
+const LIFT = { y: -3 };
+const PRESS = { scale: 0.92 };
+
 const Footer = () => {
   const { language } = useLanguage();
   const t = translations[language];
   const currentYear = new Date().getFullYear();
+  const shouldReduce = useReducedMotion();
+  const signatureRef = useRef<HTMLParagraphElement>(null);
+  const isSignatureVisible = useRevealTrigger(signatureRef);
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: shouldReduce ? 'auto' : 'smooth' });
 
   return (
     <footer className="bg-ink text-white">
@@ -84,16 +95,19 @@ const Footer = () => {
             <h4 className="font-display text-sm uppercase tracking-widest text-white/40">{t.connect}</h4>
             <div className="mt-6 flex gap-3">
               {SOCIAL_LINKS.map((social) => (
-                <a
+                <m.a
                   key={social.label}
                   href={social.href}
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 text-white/70 transition-all duration-240 hover:border-accent hover:text-accent"
+                  whileHover={LIFT}
+                  whileTap={PRESS}
+                  transition={SPRING_PRESS}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 text-white/70 transition-colors duration-240 hover:border-accent hover:text-accent"
                 >
                   {social.icon}
-                </a>
+                </m.a>
               ))}
             </div>
           </div>
@@ -101,17 +115,31 @@ const Footer = () => {
 
         <div className="flex flex-col items-center justify-between gap-6 pt-10 sm:flex-row">
           <p className="font-body text-sm text-white/40">&copy; {currentYear} Stéphane Badiane.</p>
-          <button
+          <m.button
             onClick={scrollToTop}
             aria-label={t.scrollTop}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink transition-transform duration-240 hover:scale-110"
+            whileHover={LIFT}
+            whileTap={PRESS}
+            transition={SPRING_PRESS}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink"
           >
             <ArrowUp size={20} />
-          </button>
+          </m.button>
         </div>
 
-        <p className="mt-10 select-none font-display text-[clamp(2.5rem,10vw,7rem)] uppercase leading-none text-white">
-          Stéphane Badiane
+        {/* La signature monte depuis un masque quand le pied de page arrive à l'écran. */}
+        <p
+          ref={signatureRef}
+          className="mt-10 select-none overflow-hidden pb-[0.08em] font-display text-[clamp(2.5rem,10vw,7rem)] uppercase leading-none text-white"
+        >
+          <m.span
+            className="block"
+            initial={{ y: '105%' }}
+            animate={{ y: isSignatureVisible ? '0%' : '105%' }}
+            transition={{ duration: 1, ease: EASE_OUT_EXPO }}
+          >
+            Stéphane Badiane
+          </m.span>
         </p>
       </div>
     </footer>

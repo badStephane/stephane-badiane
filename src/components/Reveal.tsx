@@ -1,91 +1,83 @@
-import { useEffect, useRef, useState, ReactNode } from 'react';
-
-type Variant = 'up' | 'left' | 'right' | 'scale';
+import { ReactNode, useRef } from 'react';
+import { m } from 'motion/react';
+import { useRevealTrigger } from '../motion/useRevealTrigger';
+import { revealVariants, staggerVariants, type RevealVariant } from '../motion/tokens';
 
 type RevealProps = {
   children: ReactNode;
-  /** Délai d'apparition en ms (utile pour décaler les éléments d'une grille) */
+  /** Délai d'apparition en ms (utile pour décaler les éléments d'une grille). */
   delay?: number;
-  /** Direction/forme de l'entrée : varier casse la monotonie du fade-up unique */
-  variant?: Variant;
+  /** Direction/forme de l'entrée : varier casse la monotonie du fade-up unique. */
+  variant?: RevealVariant;
   className?: string;
 };
 
-const HIDDEN: Record<Variant, string> = {
-  up: 'opacity-0 translate-y-8',
-  left: 'opacity-0 -translate-x-8',
-  right: 'opacity-0 translate-x-8',
-  scale: 'opacity-0 scale-95',
-};
-
-const VISIBLE: Record<Variant, string> = {
-  up: 'opacity-100 translate-y-0',
-  left: 'opacity-100 translate-x-0',
-  right: 'opacity-100 translate-x-0',
-  scale: 'opacity-100 scale-100',
-};
-
 /**
- * Révèle son contenu quand il entre dans le viewport, avec plusieurs formes
- * d'entrée possibles (variant). N'anime que `transform` et `opacity` → 60fps
- * même sur mobile bas de gamme. Respecte `prefers-reduced-motion`.
+ * Révèle son contenu quand il entre dans le viewport (Motion). N'anime que
+ * `transform` et `opacity`. Mouvement réduit : Motion ne garde que le fondu.
  */
 const Reveal = ({ children, delay = 0, variant = 'up', className = '' }: RevealProps) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    // Mouvement réduit demandé → on affiche directement, sans animation
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setVisible(true);
-      return;
-    }
-
-    // Navigateur/webview sans IntersectionObserver → on affiche directement
-    // plutôt que de laisser le contenu invisible en permanence.
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -10% 0px' }
-    );
-
-    observer.observe(el);
-
-    // Filet de sécurité : certains navigateurs/webviews (in-app browsers, vieux
-    // Android/iOS) ne déclenchent jamais l'observer de façon fiable. Sans ce
-    // filet, le contenu reste invisible pour toujours (bug constaté en audit
-    // mobile). On force l'affichage après un court délai si rien ne s'est
-    // encore produit.
-    const fallback = window.setTimeout(() => setVisible(true), 1200);
-
-    return () => {
-      observer.disconnect();
-      window.clearTimeout(fallback);
-    };
-  }, []);
+  const isVisible = useRevealTrigger(ref);
 
   return (
-    <div
+    <m.div
       ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out-expo ${
-        visible ? VISIBLE[variant] : HIDDEN[variant]
-      } ${className}`}
+      variants={revealVariants(variant, delay / 1000)}
+      initial="hidden"
+      animate={isVisible ? 'visible' : 'hidden'}
+      className={className}
     >
       {children}
-    </div>
+    </m.div>
+  );
+};
+
+type StaggerProps = {
+  children: ReactNode;
+  /** Délai avant le premier enfant, en ms. */
+  delay?: number;
+  className?: string;
+  /** Balise rendue (ul pour une liste sémantique). */
+  as?: 'div' | 'ul';
+};
+
+/**
+ * Fait apparaître ses `StaggerItem` l'un après l'autre quand le groupe entre
+ * dans le viewport : un seul déclencheur pour toute une grille.
+ */
+export const Stagger = ({ children, delay = 0, className = '', as = 'div' }: StaggerProps) => {
+  const ref = useRef<HTMLDivElement & HTMLUListElement>(null);
+  const isVisible = useRevealTrigger(ref);
+  const Tag = as === 'ul' ? m.ul : m.div;
+
+  return (
+    <Tag
+      ref={ref}
+      variants={staggerVariants(delay / 1000)}
+      initial="hidden"
+      animate={isVisible ? 'visible' : 'hidden'}
+      className={className}
+    >
+      {children}
+    </Tag>
+  );
+};
+
+type StaggerItemProps = {
+  children: ReactNode;
+  variant?: RevealVariant;
+  className?: string;
+  as?: 'div' | 'li';
+};
+
+/** Enfant d'un `Stagger` : hérite du déclenchement de son parent. */
+export const StaggerItem = ({ children, variant = 'up', className = '', as = 'div' }: StaggerItemProps) => {
+  const Tag = as === 'li' ? m.li : m.div;
+  return (
+    <Tag variants={revealVariants(variant)} className={className}>
+      {children}
+    </Tag>
   );
 };
 

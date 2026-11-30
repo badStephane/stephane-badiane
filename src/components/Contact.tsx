@@ -1,10 +1,12 @@
 import { FormEvent, ChangeEvent, useState } from 'react';
 import { Mail, Phone, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import emailjs from '@emailjs/browser';
+import { AnimatePresence, m, type Variants } from 'motion/react';
 import { useLanguage } from './LanguageContext';
 import Reveal from './Reveal';
 import SectionLabel from './ui/SectionLabel';
 import PillButton from './ui/PillButton';
+import { DURATION, EASE_OUT_EXPO, SPRING_PRESS, TRANSITION_EXIT } from '../motion/tokens';
 
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
@@ -61,6 +63,22 @@ const translations = {
 
 type FormStatus = 'idle' | 'sending' | 'success' | 'error';
 
+/** Message de résultat : glisse en place ; l'erreur secoue en plus (comme un « non » de la tête). */
+const feedbackVariants: Variants = {
+  initial: { opacity: 0, y: 6 },
+  success: { opacity: 1, y: 0, transition: { duration: DURATION.ui, ease: EASE_OUT_EXPO } },
+  error: {
+    opacity: 1,
+    y: 0,
+    x: [0, -6, 6, -4, 4, 0],
+    transition: { duration: 0.45, ease: 'easeOut', opacity: { duration: DURATION.micro } },
+  },
+  exit: { opacity: 0, transition: TRANSITION_EXIT },
+};
+
+/** Libellé du bouton d'envoi : l'ancien sort vers le haut, le nouveau arrive par le bas. */
+const labelTransition = { duration: DURATION.micro, ease: EASE_OUT_EXPO };
+
 const INPUT_CLASS =
   'w-full rounded-xl border border-white/15 bg-white/5 px-5 py-4 font-body text-white placeholder-white/30 transition-all duration-300 focus:border-accent focus:outline-none';
 
@@ -111,7 +129,9 @@ const Contact = () => {
             <p className="mt-6 font-body text-lg font-medium leading-relaxed text-white/60">{t.intro}</p>
 
             <div className="mt-10 space-y-4">
-              <a
+              <m.a
+                whileHover={{ x: 4 }}
+                transition={SPRING_PRESS}
                 href={`mailto:${CONTACT_EMAIL}`}
                 className="flex items-center gap-4 rounded-2xl border border-white/10 p-5 transition-colors duration-240 hover:border-white/30"
               >
@@ -119,8 +139,10 @@ const Contact = () => {
                   <Mail size={20} />
                 </span>
                 <span className="font-body font-medium text-white/80">{CONTACT_EMAIL}</span>
-              </a>
-              <a
+              </m.a>
+              <m.a
+                whileHover={{ x: 4 }}
+                transition={SPRING_PRESS}
                 href={CONTACT_PHONE_HREF}
                 className="flex items-center gap-4 rounded-2xl border border-white/10 p-5 transition-colors duration-240 hover:border-white/30"
               >
@@ -128,7 +150,7 @@ const Contact = () => {
                   <Phone size={20} />
                 </span>
                 <span className="font-body font-medium text-white/80">{CONTACT_PHONE_DISPLAY}</span>
-              </a>
+              </m.a>
             </div>
           </Reveal>
 
@@ -200,26 +222,51 @@ const Contact = () => {
               </div>
 
               <div aria-live="polite" className="min-h-[1.5rem]">
-                {status === 'success' && (
-                  <p className="flex items-center gap-2 font-body font-medium text-sky-400">
-                    <CheckCircle2 size={20} /> {t.feedback.success}
-                  </p>
-                )}
-                {status === 'error' && (
-                  <p className="flex items-center gap-2 font-body font-medium text-red-400">
-                    <AlertCircle size={20} /> {t.feedback.error}
-                  </p>
-                )}
+                <AnimatePresence mode="wait">
+                  {(status === 'success' || status === 'error') && (
+                    <m.p
+                      key={status}
+                      variants={feedbackVariants}
+                      initial="initial"
+                      animate={status}
+                      exit="exit"
+                      className={`flex items-center gap-2 font-body font-medium ${
+                        status === 'success' ? 'text-sky-400' : 'text-red-400'
+                      }`}
+                    >
+                      {status === 'success' ? <CheckCircle2 size={20} /> : <AlertCircle size={20} />}
+                      {status === 'success' ? t.feedback.success : t.feedback.error}
+                    </m.p>
+                  )}
+                </AnimatePresence>
               </div>
 
-              <PillButton type="submit" className="w-full" disabled={status === 'sending'}>
-                {status === 'sending' ? (
-                  <>
-                    {t.feedback.sending} <Loader2 size={18} className="animate-spin" />
-                  </>
-                ) : (
-                  t.sendButton
-                )}
+              <PillButton type="submit" className="w-full overflow-hidden" disabled={status === 'sending'}>
+                <AnimatePresence mode="wait" initial={false}>
+                  <m.span
+                    key={status === 'sending' ? 'sending' : 'idle'}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={labelTransition}
+                    className="inline-flex items-center gap-2"
+                  >
+                    {status === 'sending' ? (
+                      <>
+                        {t.feedback.sending}
+                        <m.span
+                          className="inline-flex"
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 0.9, ease: 'linear', repeat: Infinity }}
+                        >
+                          <Loader2 size={18} />
+                        </m.span>
+                      </>
+                    ) : (
+                      t.sendButton
+                    )}
+                  </m.span>
+                </AnimatePresence>
               </PillButton>
             </form>
           </Reveal>

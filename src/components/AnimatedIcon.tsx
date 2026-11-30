@@ -1,203 +1,177 @@
-import { useEffect, useRef, ReactElement } from 'react';
+import { ReactElement, useEffect, useRef } from 'react';
+import {
+  animate,
+  inView,
+  stagger,
+  useReducedMotion,
+  type AnimationPlaybackControls,
+  type AnimationSequence,
+  type DOMKeyframesDefinition,
+} from 'motion/react';
+import { EASE_IN_QUART, EASE_OUT_EXPO } from '../motion/tokens';
 
-type Motion = 'draw' | 'spin' | 'nudge-x' | 'nudge-y' | 'flash';
+type IconMotion = 'draw' | 'spin' | 'nudge-x' | 'nudge-y' | 'flash';
 
 type AnimatedIconProps = {
   /** Icône lucide-react (SVG stroke) à animer */
   children: ReactElement;
   /** Délai avant le premier passage, en ms (utile pour décaler une grille) */
   delay?: number;
-  /** Classes appliquées au conteneur (ex: micro-interaction au survol du parent) */
+  /** Classes appliquées au conteneur */
   className?: string;
   /**
    * Type de mouvement, choisi selon ce que représente l'icône :
-   *  - 'draw' (défaut) : le contour se trace (pastilles pleines type
-   *    Palette : voir plus bas) — pour les icônes "objet/outil".
+   *  - 'draw' (défaut) : le contour se trace, les pastilles pleines se posent
+   *    ensuite — pour les icônes « objet/outil ».
    *  - 'spin' : rotation continue — pour un globe.
-   *  - 'nudge-x' / 'nudge-y' : léger va-et-vient directionnel — pour
-   *    une flèche qui pointe horizontalement/verticalement.
-   *  - 'flash' : pulsation scale + luminosité — pour un éclair, une
-   *    étoile, un cœur : tout ce qui "scintille" plutôt que se dessine.
+   *  - 'nudge-x' / 'nudge-y' : léger va-et-vient — pour une flèche.
+   *  - 'flash' : pulsation — pour un éclair, une étoile, un cœur.
    */
-  motion?: Motion;
-  /** Anime en boucle continue tant que visible (défaut true). À couper
-   *  pour une icône de contrôle (ex: bascule menu) plutôt que décorative. */
+  motion?: IconMotion;
+  /** Anime en boucle tant que visible (défaut true). */
   loop?: boolean;
 };
 
-/** Durée du tracé du contour, en ms */
-const DRAW_MS = 700;
-/** Décalage entre deux pastilles qui "se posent" l'une après l'autre, en ms */
-const DOT_STAGGER_MS = 90;
-/** Temps d'affichage plein avant de recommencer, en ms */
-const HOLD_MS = 1400;
-/** Durée pour "effacer" le tracé avant de le relancer, en ms */
-const UNDRAW_MS = 450;
-/** Pause à l'état effacé avant de redessiner, en ms */
-const GAP_MS = 250;
+/** Durée du tracé du contour, en s */
+const DRAW_S = 0.7;
+/** Décalage entre deux pastilles qui se posent, en s */
+const DOT_STAGGER_S = 0.09;
+/** Temps d'affichage plein avant d'effacer, en s */
+const HOLD_S = 1.4;
+/** Durée de l'effacement, en s */
+const UNDRAW_S = 0.45;
+/** Pause à l'état effacé avant de redessiner, en s */
+const GAP_S = 0.25;
+/** Part de l'icône visible pour lancer ou reprendre l'animation */
+const PLAY_AMOUNT = 0.4;
 
-const CSS_MOTION: Record<Exclude<Motion, 'draw'>, { name: string; duration: string; timing: string }> = {
-  spin: { name: 'icon-spin', duration: '5s', timing: 'linear' },
-  'nudge-x': { name: 'icon-nudge-x', duration: '1.6s', timing: 'ease-in-out' },
-  'nudge-y': { name: 'icon-nudge-y', duration: '1.6s', timing: 'ease-in-out' },
-  flash: { name: 'icon-flash', duration: '1.8s', timing: 'ease-in-out' },
+/** Pastille élastique : dépasse légèrement puis se pose. */
+const EASE_BACK_OUT = [0.34, 1.56, 0.64, 1] as const;
+
+const LOOPS: Record<Exclude<IconMotion, 'draw'>, { keyframes: DOMKeyframesDefinition; duration: number; linear?: boolean }> = {
+  spin: { keyframes: { rotate: [0, 360] }, duration: 5, linear: true },
+  'nudge-x': { keyframes: { x: [0, 4, 0] }, duration: 1.6 },
+  'nudge-y': { keyframes: { y: [0, -4, 0] }, duration: 1.6 },
+  flash: { keyframes: { scale: [1, 1.18, 1], filter: ['brightness(1)', 'brightness(1.5)', 'brightness(1)'] }, duration: 1.8 },
 };
 
+const SHAPES = 'path, circle, line, polyline, polygon, rect, ellipse';
+
+/** Contours (tracés) et pastilles pleines (posées) d'une icône lucide. */
+function splitShapes(el: HTMLElement) {
+  const outlines: SVGGeometryElement[] = [];
+  const dots: SVGGeometryElement[] = [];
+  el.querySelectorAll<SVGGeometryElement>(SHAPES).forEach((shape) => {
+    (shape.getAttribute('fill') === 'currentColor' ? dots : outlines).push(shape);
+  });
+  return { outlines, dots };
+}
+
+/** Séquence « tracer → tenir → effacer » de Motion. */
+function drawSequence(outlines: Element[], dots: Element[], loop: boolean): AnimationSequence {
+  const sequence: AnimationSequence = [];
+  if (outlines.length) {
+    sequence.push([outlines, { strokeDashoffset: [1, 0] }, { duration: DRAW_S, ease: EASE_OUT_EXPO }]);
+  }
+  if (dots.length) {
+    sequence.push([dots, { scale: [0, 1], opacity: [0, 1] }, { duration: 0.4, ease: EASE_BACK_OUT, delay: stagger(DOT_STAGGER_S) }]);
+  }
+  if (!loop) return sequence;
+  if (outlines.length) {
+    sequence.push([outlines, { strokeDashoffset: 1 }, { duration: UNDRAW_S, ease: EASE_IN_QUART, at: `+${HOLD_S}` }]);
+  }
+  if (dots.length) {
+    sequence.push([dots, { scale: 0, opacity: 0 }, { duration: UNDRAW_S, ease: EASE_IN_QUART, at: outlines.length ? '<' : `+${HOLD_S}` }]);
+  }
+  return sequence;
+}
+
 /**
- * Anime une icône lucide-react quand elle entre dans le viewport, avec un
- * motif adapté à ce qu'elle représente (voir `motion`). Se met en pause hors
- * du viewport (perf/batterie) et reprend au retour. Respecte
- * `prefers-reduced-motion`.
+ * Anime une icône lucide-react avec Motion quand elle entre dans le viewport,
+ * selon ce qu'elle représente (voir `motion`). En pause hors du viewport
+ * (batterie), reprise au retour. Rien ne bouge si le système demande moins de
+ * mouvement : l'icône reste simplement affichée.
  */
 const AnimatedIcon = ({ children, delay = 0, className = '', motion = 'draw', loop = true }: AnimatedIconProps) => {
   const ref = useRef<HTMLSpanElement>(null);
+  const shouldReduce = useReducedMotion();
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || shouldReduce || typeof IntersectionObserver === 'undefined') return;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const hasIO = typeof IntersectionObserver !== 'undefined';
+    let controls: AnimationPlaybackControls | null = null;
+    let restore = () => {};
 
-    // --- Motifs CSS simples (rotation, nudge, flash) : une seule animation
-    // posée sur le conteneur, mise en pause/reprise selon la visibilité. ---
-    if (motion !== 'draw') {
-      if (reduced) return;
-      const { name, duration, timing } = CSS_MOTION[motion];
-      el.style.animation = `${name} ${duration} ${timing} ${loop ? 'infinite' : '1'}`;
-      el.style.animationPlayState = 'paused';
-      el.style.animationDelay = `${delay}ms`;
-
-      if (!hasIO) {
-        el.style.animationPlayState = 'running';
-        return;
+    // L'icône reste affichée normalement jusqu'à sa PREMIÈRE entrée à l'écran :
+    // c'est seulement là qu'on masque son contour pour le tracer. Si le viewport
+    // n'est jamais signalé (webview atypique), elle reste donc simplement visible,
+    // sans filet de sécurité à minuter. (L'ancien filet, à 2 s après le chargement,
+    // figeait toutes les icônes situées plus bas que l'écran d'accueil.)
+    const start = (): AnimationPlaybackControls | null => {
+      if (motion !== 'draw') {
+        const { keyframes, duration, linear } = LOOPS[motion];
+        return animate(el, keyframes, {
+          duration,
+          ease: linear ? 'linear' : 'easeInOut',
+          delay: delay / 1000,
+          repeat: loop ? Infinity : 0,
+        });
       }
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          el.style.animationPlayState = entry.isIntersecting ? 'running' : 'paused';
-        },
-        { threshold: 0.4 }
-      );
-      observer.observe(el);
-      return () => observer.disconnect();
-    }
 
-    // --- Motif 'draw' : tracé du contour + pastilles pleines qui se posent ---
-    const shapes = el.querySelectorAll<SVGGeometryElement>('path, circle, line, polyline, polygon, rect, ellipse');
-    if (shapes.length === 0) return;
+      const { outlines, dots } = splitShapes(el);
+      if (outlines.length + dots.length === 0) return null;
 
-    const outlines: SVGGeometryElement[] = [];
-    const dots: SVGGeometryElement[] = [];
-    shapes.forEach((shape) => {
-      (shape.getAttribute('fill') === 'currentColor' ? dots : outlines).push(shape);
-    });
-    const lengths = outlines.map((shape) => shape.getTotalLength());
-
-    // Repli statique : icône affichée normalement, sans animation.
-    const showStatic = () => {
+      // pathLength = 1 : chaque contour mesure « 1 », quel que soit son tracé réel,
+      // donc un seul jeu de valeurs (1 → 0) trace toutes les formes.
       outlines.forEach((shape) => {
-        shape.style.transition = 'none';
-        shape.style.strokeDasharray = '';
-        shape.style.strokeDashoffset = '';
+        shape.setAttribute('pathLength', '1');
+        shape.style.strokeDasharray = '1';
+        shape.style.strokeDashoffset = '1';
       });
       dots.forEach((shape) => {
-        shape.style.transition = 'none';
-        shape.style.transform = '';
-        shape.style.opacity = '';
-      });
-    };
-
-    if (reduced || !hasIO) {
-      showStatic();
-      return;
-    }
-
-    outlines.forEach((shape, i) => {
-      shape.style.strokeDasharray = `${lengths[i]}`;
-      shape.style.strokeDashoffset = `${lengths[i]}`;
-    });
-    dots.forEach((shape) => {
-      shape.style.transformBox = 'fill-box';
-      shape.style.transformOrigin = 'center';
-      shape.style.transform = 'scale(0)';
-      shape.style.opacity = '0';
-    });
-
-    const timers: number[] = [];
-    const schedule = (fn: () => void, ms: number) => {
-      timers.push(window.setTimeout(fn, ms));
-    };
-    const clearTimers = () => {
-      timers.forEach((id) => window.clearTimeout(id));
-      timers.length = 0;
-    };
-
-    const drawIn = () => {
-      outlines.forEach((shape) => {
-        shape.style.transition = `stroke-dashoffset ${DRAW_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`;
-        shape.style.strokeDashoffset = '0';
-      });
-      dots.forEach((shape, i) => {
-        schedule(() => {
-          shape.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease-out';
-          shape.style.transform = 'scale(1)';
-          shape.style.opacity = '1';
-        }, (outlines.length ? DRAW_MS : 0) + i * DOT_STAGGER_MS);
-      });
-      if (!loop) return;
-      const total = (outlines.length ? DRAW_MS : 0) + dots.length * DOT_STAGGER_MS;
-      schedule(undraw, total + HOLD_MS);
-    };
-
-    const undraw = () => {
-      outlines.forEach((shape, i) => {
-        shape.style.transition = `stroke-dashoffset ${UNDRAW_MS}ms cubic-bezier(0.7, 0, 0.84, 0)`;
-        shape.style.strokeDashoffset = `${lengths[i]}`;
-      });
-      dots.forEach((shape) => {
-        shape.style.transition = `transform ${UNDRAW_MS}ms cubic-bezier(0.7, 0, 0.84, 0), opacity 0.2s ease-in`;
+        shape.style.transformBox = 'fill-box';
+        shape.style.transformOrigin = 'center';
         shape.style.transform = 'scale(0)';
         shape.style.opacity = '0';
       });
-      schedule(drawIn, UNDRAW_MS + GAP_MS);
+      restore = () => {
+        outlines.forEach((shape) => {
+          shape.removeAttribute('pathLength');
+          shape.style.strokeDasharray = '';
+          shape.style.strokeDashoffset = '';
+        });
+        dots.forEach((shape) => {
+          shape.style.transform = '';
+          shape.style.opacity = '';
+        });
+      };
+      return animate(drawSequence(outlines, dots, loop), {
+        delay: delay / 1000,
+        repeat: loop ? Infinity : 0,
+        repeatDelay: GAP_S,
+      });
     };
 
-    let started = false;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          if (!started) {
-            started = true;
-            schedule(drawIn, delay);
-          }
-        } else if (loop) {
-          // Hors champ : on suspend la boucle (perf). Sans boucle (loop=false),
-          // une fois tracée, l'icône reste dans son état final.
-          clearTimers();
-          started = false;
-        }
+    const stopWatching = inView(
+      el,
+      () => {
+        if (controls) controls.play();
+        else controls = start();
+        // Hors champ : pause (perf, batterie). Sans boucle, l'état final reste.
+        return () => {
+          if (loop) controls?.pause();
+        };
       },
-      { threshold: 0.4 }
+      { amount: PLAY_AMOUNT }
     );
-    observer.observe(el);
-
-    // Filet de sécurité : si l'observer ne se déclenche jamais (webview
-    // atypique), on affiche l'icône normalement plutôt que de la laisser
-    // bloquée invisible/mi-tracée indéfiniment.
-    const safety = window.setTimeout(() => {
-      if (!started) {
-        observer.disconnect();
-        clearTimers();
-        showStatic();
-      }
-    }, 2000);
 
     return () => {
-      observer.disconnect();
-      clearTimers();
-      window.clearTimeout(safety);
+      stopWatching();
+      controls?.stop();
+      restore();
     };
-  }, [delay, motion, loop]);
+  }, [delay, motion, loop, shouldReduce]);
 
   return (
     <span ref={ref} className={`inline-flex ${className}`}>
