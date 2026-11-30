@@ -1,4 +1,6 @@
 import { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { m, type HTMLMotionProps } from 'motion/react';
+import { SPRING_PRESS } from '../../motion/tokens';
 
 type Tone = 'primary' | 'outline';
 
@@ -8,7 +10,11 @@ const TONE_CLASS: Record<Tone, string> = {
 };
 
 const BASE_CLASS =
-  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-body text-sm font-medium transition-all duration-240 ease-out-expo hover:scale-105 active:scale-95';
+  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-body text-sm font-medium transition-colors duration-240 ease-out-expo disabled:cursor-not-allowed disabled:opacity-60';
+
+/** Survol : léger grossissement ; appui : enfoncement. Ressort court, sans rebond appuyé. */
+const HOVER = { scale: 1.04 };
+const TAP = { scale: 0.96 };
 
 type PillButtonBaseProps = {
   children: ReactNode;
@@ -29,19 +35,26 @@ const PillButton = ({ children, tone = 'primary', className = '', ...rest }: Pil
   const classes = `${BASE_CLASS} ${TONE_CLASS[tone]} ${className}`;
 
   if ('href' in rest && rest.href) {
-    const { href, ...anchorRest } = rest as AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
+    const anchorRest = rest as HTMLMotionProps<'a'>;
     return (
-      <a href={href} className={classes} {...anchorRest}>
+      <m.a whileHover={HOVER} whileTap={TAP} transition={SPRING_PRESS} className={classes} {...anchorRest}>
         {children}
-      </a>
+      </m.a>
     );
   }
 
-  const buttonRest = rest as ButtonHTMLAttributes<HTMLButtonElement>;
+  const buttonRest = rest as HTMLMotionProps<'button'>;
+  const isDisabled = Boolean(buttonRest.disabled);
   return (
-    <button className={classes} {...buttonRest}>
+    <m.button
+      whileHover={isDisabled ? undefined : HOVER}
+      whileTap={isDisabled ? undefined : TAP}
+      transition={SPRING_PRESS}
+      className={classes}
+      {...buttonRest}
+    >
       {children}
-    </button>
+    </m.button>
   );
 };
 

@@ -1,6 +1,8 @@
 import { Code, Palette, ShieldCheck, Smartphone } from 'lucide-react';
+import { m } from 'motion/react';
 import { useLanguage } from './LanguageContext';
-import Reveal from './Reveal';
+import Reveal, { Stagger, StaggerItem } from './Reveal';
+import { SPRING_PRESS } from '../motion/tokens';
 import SectionLabel from './ui/SectionLabel';
 import AnimatedIcon from './AnimatedIcon';
 
@@ -120,21 +122,27 @@ const Services = () => {
                 <p className="mt-3 max-w-xl font-body text-base font-medium leading-relaxed text-white/60">
                   {service.description}
                 </p>
-                <ul className="mt-4 flex flex-wrap gap-3">
+                <Stagger as="ul" delay={250} className="mt-4 flex flex-wrap gap-3">
                   {service.features.map((feature) => (
-                    <li
+                    <StaggerItem
+                      as="li"
                       key={feature}
+                      variant="scale"
                       className="rounded-full border border-white/15 px-3 py-1 font-body text-xs font-medium text-white/70"
                     >
                       {feature}
-                    </li>
+                    </StaggerItem>
                   ))}
-                </ul>
+                </Stagger>
               </div>
 
-              <div className="flex h-24 w-24 items-center justify-center justify-self-start rounded-2xl border border-white/10 bg-white/5 text-accent lg:justify-self-end">
+              <m.div
+                whileHover={{ rotate: -6, scale: 1.06 }}
+                transition={SPRING_PRESS}
+                className="flex h-24 w-24 items-center justify-center justify-self-start rounded-2xl border border-white/10 bg-white/5 text-accent lg:justify-self-end"
+              >
                 <AnimatedIcon delay={index * 100}>{service.icon}</AnimatedIcon>
-              </div>
+              </m.div>
             </Reveal>
           ))}
         </div>

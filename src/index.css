@@ -40,23 +40,8 @@
   }
 }
 
-/* Motifs d'animation pour AnimatedIcon (hors "draw", géré en JS via stroke-dasharray) */
-@keyframes icon-spin {
-  to { transform: rotate(360deg); }
-}
-@keyframes icon-nudge-x {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(4px); }
-}
-@keyframes icon-nudge-y {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes icon-flash {
-  0%, 100% { transform: scale(1); filter: brightness(1); }
-  50% { transform: scale(1.18); filter: brightness(1.5); }
-}
-
+/* Les animations sont faites avec Motion (src/motion/) ; ce bloc coupe les
+   transitions CSS restantes (couleurs au survol) si le système le demande. */
 /* Respect des préférences système : on coupe les animations */
 @media (prefers-reduced-motion: reduce) {
   html {

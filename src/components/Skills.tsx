@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Code, Palette, Database, Server, Globe } from 'lucide-react';
+import { AnimatePresence, m, type Variants } from 'motion/react';
 import { useLanguage } from './LanguageContext';
 import Reveal from './Reveal';
+import { useRevealTrigger } from '../motion/useRevealTrigger';
+import { SPRING_PRESS, STAGGER_S, TRANSITION_EXIT, revealVariants } from '../motion/tokens';
 import SectionLabel from './ui/SectionLabel';
 import AnimatedIcon from './AnimatedIcon';
 
@@ -79,11 +82,24 @@ const skillCategories = {
 
 type CategoryKey = keyof typeof skillCategories;
 
+/**
+ * Changement de catégorie : l'ancienne grille s'efface vite (sortie), puis la
+ * nouvelle entre carte par carte.
+ */
+const gridVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: STAGGER_S / 2 } },
+  exit: { opacity: 0, transition: TRANSITION_EXIT },
+};
+const cardVariants = revealVariants('up');
+
 const Skills = () => {
   const { language } = useLanguage();
   const t = translations[language];
   const [activeCategory, setActiveCategory] = useState<CategoryKey>('backend');
   const active = skillCategories[activeCategory];
+  const gridRef = useRef<HTMLDivElement>(null);
+  const isGridVisible = useRevealTrigger(gridRef);
 
   return (
     <section id="skills" className="bg-paper py-24">
@@ -98,8 +114,11 @@ const Skills = () => {
 
         <div className="mb-10 flex flex-wrap gap-3">
           {Object.entries(skillCategories).map(([key, category]) => (
-            <button
+            <m.button
               key={key}
+              whileTap={{ scale: 0.95 }}
+              transition={SPRING_PRESS}
+              aria-pressed={activeCategory === key}
               onClick={() => setActiveCategory(key as CategoryKey)}
               className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 font-body text-sm font-medium transition-all duration-240 ease-out-expo ${
                 activeCategory === key
@@ -109,27 +128,40 @@ const Skills = () => {
             >
               <AnimatedIcon motion={key === 'frontend' ? 'spin' : 'draw'}>{category.icon}</AnimatedIcon>
               {category.title[language]}
-            </button>
+            </m.button>
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {active.skills.map((skill) => (
-            <div
-              key={skill.name}
-              className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-white p-5 transition-all duration-320 ease-out-expo hover:-translate-y-1 hover:shadow-lg"
+        <div ref={gridRef}>
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={activeCategory}
+              variants={gridVariants}
+              initial="hidden"
+              animate={isGridVisible ? 'visible' : 'hidden'}
+              exit="exit"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
             >
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-ink/5">
-                <img src={skill.logo} alt={skill.name} loading="lazy" width={36} height={36} className="h-9 w-9 object-contain" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-body text-base font-bold leading-tight text-ink">{skill.name}</h3>
-                <span className="mt-1 inline-block rounded-full bg-ink/5 px-2.5 py-0.5 font-body text-xs font-medium text-ink/60">
-                  {tiers[skill.tier as Tier][language]}
-                </span>
-              </div>
-            </div>
-          ))}
+              {active.skills.map((skill) => (
+                <m.div
+                  key={skill.name}
+                  variants={cardVariants}
+                  whileHover={{ y: -4 }}
+                  className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-white p-5 transition-shadow duration-320 ease-out-expo hover:shadow-lg"
+                >
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-ink/5">
+                    <img src={skill.logo} alt={skill.name} loading="lazy" width={36} height={36} className="h-9 w-9 object-contain" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-body text-base font-bold leading-tight text-ink">{skill.name}</h3>
+                    <span className="mt-1 inline-block rounded-full bg-ink/5 px-2.5 py-0.5 font-body text-xs font-medium text-ink/60">
+                      {tiers[skill.tier as Tier][language]}
+                    </span>
+                  </div>
+                </m.div>
+              ))}
+            </m.div>
+          </AnimatePresence>
         </div>
       </div>
     </section>

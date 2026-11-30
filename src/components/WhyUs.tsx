@@ -1,6 +1,9 @@
 import { Rocket, ShieldCheck, Sparkles } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
-import Reveal from './Reveal';
+import { m } from 'motion/react';
+import Reveal, { Stagger, StaggerItem } from './Reveal';
+import CountUp from './ui/CountUp';
+import { SPRING_PRESS } from '../motion/tokens';
 import SectionLabel from './ui/SectionLabel';
 import AnimatedIcon from './AnimatedIcon';
 import { projects } from './projectsData';
@@ -91,30 +94,36 @@ const WhyUs = () => {
           </h2>
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <Stagger className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           {t.points.map((point, index) => (
-            <Reveal key={point.title} delay={index * 100} className="rounded-2xl border border-white/10 p-8">
-              <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/15 text-accent">
-                <AnimatedIcon delay={index * 100}>{point.icon}</AnimatedIcon>
-              </div>
-              <h3 className="font-display text-xl uppercase text-white">{point.title}</h3>
-              <p className="mt-3 font-body text-base font-medium leading-relaxed text-white/60">
-                {point.description}
-              </p>
-            </Reveal>
+            <StaggerItem key={point.title}>
+              <m.div
+                whileHover={{ y: -6 }}
+                transition={SPRING_PRESS}
+                className="h-full rounded-2xl border border-white/10 p-8 transition-colors duration-320 hover:border-white/25"
+              >
+                <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+                  <AnimatedIcon delay={index * 100}>{point.icon}</AnimatedIcon>
+                </div>
+                <h3 className="font-display text-xl uppercase text-white">{point.title}</h3>
+                <p className="mt-3 font-body text-base font-medium leading-relaxed text-white/60">
+                  {point.description}
+                </p>
+              </m.div>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
 
-        <div className="mt-16 grid grid-cols-1 gap-8 border-t border-white/10 pt-16 sm:grid-cols-3">
-          {t.stats.map((stat, index) => (
-            <Reveal key={stat.label} variant="scale" delay={index * 80} className="text-center sm:text-left">
-              <div className="font-display text-5xl text-white">{stat.number}</div>
+        <Stagger className="mt-16 grid grid-cols-1 gap-8 border-t border-white/10 pt-16 sm:grid-cols-3">
+          {t.stats.map((stat) => (
+            <StaggerItem key={stat.label} variant="scale" className="text-center sm:text-left">
+              <CountUp value={stat.number} className="block font-display text-5xl text-white" />
               <div className="mt-2 font-body text-sm font-medium uppercase tracking-wide text-white/50">
                 {stat.label}
               </div>
-            </Reveal>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </div>
     </section>
   );

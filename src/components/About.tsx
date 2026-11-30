@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { m, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useLanguage } from './LanguageContext';
-import Reveal from './Reveal';
+import Reveal, { Stagger, StaggerItem } from './Reveal';
 import SectionLabel from './ui/SectionLabel';
 import PillButton from './ui/PillButton';
 
@@ -27,39 +29,55 @@ const translations = {
   },
 };
 
+/** Zoom de départ de la photo, qui se résorbe au défilement. */
+const PHOTO_START_SCALE = 1.12;
+
 const About = () => {
   const { language } = useLanguage();
   const t = translations[language];
+  const shouldReduce = useReducedMotion();
+  const photoRef = useRef<HTMLDivElement>(null);
+
+  // La photo dézoome à mesure qu'elle traverse l'écran (transform seul).
+  const { scrollYProgress } = useScroll({ target: photoRef, offset: ['start end', 'end start'] });
+  const photoScale = useTransform(scrollYProgress, [0, 1], [shouldReduce ? 1 : PHOTO_START_SCALE, 1]);
 
   return (
     <section id="about" className="relative overflow-hidden bg-ink py-24">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal variant="scale">
           <div className="grid grid-cols-1 gap-10 rounded-3xl bg-paper p-8 sm:p-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:p-16">
-            <div className="overflow-hidden rounded-2xl">
-              <img
+            <div ref={photoRef} className="overflow-hidden rounded-2xl">
+              <m.img
                 src="/metoo.webp"
                 alt={t.alt}
                 loading="lazy"
+                style={{ scale: photoScale }}
                 className="h-72 w-full object-cover sm:h-96"
               />
             </div>
 
-            <div className="flex flex-col justify-center">
-              <SectionLabel tone="light" className="mb-6">
-                {t.label}
-              </SectionLabel>
-              <h2 className="text-h2 text-ink [text-wrap:balance]">{t.title}</h2>
+            <Stagger delay={150} className="flex flex-col justify-center">
+              <StaggerItem>
+                <SectionLabel tone="light" className="mb-6">
+                  {t.label}
+                </SectionLabel>
+              </StaggerItem>
+              <StaggerItem>
+                <h2 className="text-h2 text-ink [text-wrap:balance]">{t.title}</h2>
+              </StaggerItem>
               {t.paragraphs.map((paragraph) => (
-                <p key={paragraph} className="mt-6 font-body text-lg leading-relaxed text-ink/70">
-                  {paragraph}
-                </p>
+                <StaggerItem key={paragraph}>
+                  <p className="mt-6 font-body text-lg leading-relaxed text-ink/70">{paragraph}</p>
+                </StaggerItem>
               ))}
-              <PillButton href="#projects" className="mt-8 w-fit">
-                {t.cta}
-                <ArrowRight size={18} />
-              </PillButton>
-            </div>
+              <StaggerItem>
+                <PillButton href="#projects" className="mt-8 w-fit">
+                  {t.cta}
+                  <ArrowRight size={18} />
+                </PillButton>
+              </StaggerItem>
+            </Stagger>
           </div>
         </Reveal>
       </div>
