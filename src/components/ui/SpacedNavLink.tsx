@@ -11,16 +11,16 @@ type SpacedNavLinkProps = {
 /** Nombre de chiffres utilisé pour l'index de nav (ex: 01, 02…) */
 const NAV_INDEX_DIGITS = 2;
 /** Décalage entre deux lettres de la vague, en s */
-const LETTER_STAGGER_S = 0.025;
+const LETTER_STAGGER_S = 0.035;
 /** Hauteur de la vague, en px */
-const WAVE_PX = 3;
+const WAVE_PX = 6;
 
 /** Chaque lettre se soulève puis retombe, l'une après l'autre (transform seul). */
 const letterVariants: Variants = {
   rest: { y: 0 },
   hover: (i: number) => ({
     y: [0, -WAVE_PX, 0],
-    transition: { duration: 0.32, ease: 'easeOut', delay: i * LETTER_STAGGER_S },
+    transition: { duration: 0.42, ease: 'easeOut', delay: i * LETTER_STAGGER_S },
   }),
 };
 

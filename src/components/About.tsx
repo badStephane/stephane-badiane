@@ -30,7 +30,7 @@ const translations = {
 };
 
 /** Zoom de départ de la photo, qui se résorbe au défilement. */
-const PHOTO_START_SCALE = 1.12;
+const PHOTO_START_SCALE = 1.3;
 
 const About = () => {
   const { language } = useLanguage();

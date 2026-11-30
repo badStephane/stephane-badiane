@@ -98,7 +98,7 @@ const WhyUs = () => {
           {t.points.map((point, index) => (
             <StaggerItem key={point.title}>
               <m.div
-                whileHover={{ y: -6 }}
+                whileHover={{ y: -12 }}
                 transition={SPRING_PRESS}
                 className="h-full rounded-2xl border border-white/10 p-8 transition-colors duration-320 hover:border-white/25"
               >

@@ -4,7 +4,7 @@ import { useRevealTrigger } from '../../motion/useRevealTrigger';
 import { EASE_OUT_EXPO } from '../../motion/tokens';
 
 /** Durée du comptage, en s. */
-const COUNT_S = 1.4;
+const COUNT_S = 2;
 
 type CountUpProps = {
   /** Valeur affichée, éventuellement suivie d'un suffixe : « 12 », « 5+ ». */

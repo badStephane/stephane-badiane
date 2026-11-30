@@ -12,17 +12,17 @@ const DOMAIN_ORDER: Domain[] = ['fullstack', 'uiux', 'graphisme'];
 /** Survol d'une carte : elle se soulève, son visuel zoome, la flèche part en diagonale. */
 const cardVariants: Variants = {
   rest: { y: 0 },
-  hover: { y: -6, transition: SPRING_PRESS },
+  hover: { y: -12, transition: SPRING_PRESS },
 };
 const zoomVariants = (scale: number): Variants => ({
   rest: { scale: 1, transition: { duration: DURATION.reveal, ease: EASE_OUT_EXPO } },
   hover: { scale, transition: { duration: DURATION.reveal, ease: EASE_OUT_EXPO } },
 });
-const IMAGE_ZOOM = zoomVariants(1.05);
-const LOGO_ZOOM = zoomVariants(1.1);
+const IMAGE_ZOOM = zoomVariants(1.12);
+const LOGO_ZOOM = zoomVariants(1.22);
 const arrowVariants: Variants = {
   rest: { x: 0, y: 0 },
-  hover: { x: 4, y: -4, transition: SPRING_PRESS },
+  hover: { x: 7, y: -7, transition: SPRING_PRESS },
 };
 
 const translations = {

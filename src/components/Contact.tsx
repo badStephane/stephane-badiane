@@ -130,7 +130,7 @@ const Contact = () => {
 
             <div className="mt-10 space-y-4">
               <m.a
-                whileHover={{ x: 4 }}
+                whileHover={{ x: 10 }}
                 transition={SPRING_PRESS}
                 href={`mailto:${CONTACT_EMAIL}`}
                 className="flex items-center gap-4 rounded-2xl border border-white/10 p-5 transition-colors duration-240 hover:border-white/30"
@@ -141,7 +141,7 @@ const Contact = () => {
                 <span className="font-body font-medium text-white/80">{CONTACT_EMAIL}</span>
               </m.a>
               <m.a
-                whileHover={{ x: 4 }}
+                whileHover={{ x: 10 }}
                 transition={SPRING_PRESS}
                 href={CONTACT_PHONE_HREF}
                 className="flex items-center gap-4 rounded-2xl border border-white/10 p-5 transition-colors duration-240 hover:border-white/30"

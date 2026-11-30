@@ -42,8 +42,8 @@ const SOCIAL_LINKS = [
 ];
 
 /** Survol d'un bouton rond : il se soulève ; appui : il s'enfonce. */
-const LIFT = { y: -3 };
-const PRESS = { scale: 0.92 };
+const LIFT = { y: -6 };
+const PRESS = { scale: 0.88 };
 
 const Footer = () => {
   const { language } = useLanguage();

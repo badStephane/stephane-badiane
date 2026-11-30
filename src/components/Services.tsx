@@ -137,7 +137,7 @@ const Services = () => {
               </div>
 
               <m.div
-                whileHover={{ rotate: -6, scale: 1.06 }}
+                whileHover={{ rotate: -12, scale: 1.14 }}
                 transition={SPRING_PRESS}
                 className="flex h-24 w-24 items-center justify-center justify-self-start rounded-2xl border border-white/10 bg-white/5 text-accent lg:justify-self-end"
               >
