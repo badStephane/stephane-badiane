@@ -12,6 +12,14 @@ const translations = {
     services: [
       {
         id: 1,
+        title: 'Mobile development',
+        description:
+          'I build iOS and Android apps with Flutter, together with the API behind them.',
+        icon: <Smartphone size={40} />,
+        features: ['Flutter / Dart', 'iOS & Android', 'Maps & geolocation', 'Google sign-in'],
+      },
+      {
+        id: 2,
         title: 'Web development',
         description:
           'I build fast websites and applications, front end and back end.',
@@ -19,7 +27,7 @@ const translations = {
         features: ['React / Vue.js', 'TypeScript', 'Responsive design', 'Performance'],
       },
       {
-        id: 2,
+        id: 3,
         title: 'Design',
         description:
           'I design clear interfaces and visual identities, from logo to social media graphics.',
@@ -27,7 +35,7 @@ const translations = {
         features: ['UI/UX', 'Prototyping', 'Logo', 'Social media graphics'],
       },
       {
-        id: 3,
+        id: 4,
         title: 'Deployment & Security',
         description:
           'I put my projects online and keep them secure and up to date.',
@@ -35,7 +43,7 @@ const translations = {
         features: ['Deployment', 'Updates', 'Security', 'Monitoring'],
       },
       {
-        id: 4,
+        id: 5,
         title: 'Mobile Payment & AI',
         description:
           'I integrate mobile payment and, where it genuinely helps, simple AI features.',
@@ -51,6 +59,14 @@ const translations = {
     services: [
       {
         id: 1,
+        title: 'Développement mobile',
+        description:
+          "Je développe des applications iOS et Android avec Flutter, et l'API qui va avec.",
+        icon: <Smartphone size={40} />,
+        features: ['Flutter / Dart', 'iOS et Android', 'Cartes et géolocalisation', 'Connexion Google'],
+      },
+      {
+        id: 2,
         title: 'Développement web',
         description:
           'Je construis des sites et des applications rapides, du front au back.',
@@ -58,7 +74,7 @@ const translations = {
         features: ['React / Vue.js', 'TypeScript', 'Design responsive', 'Performance'],
       },
       {
-        id: 2,
+        id: 3,
         title: 'Design',
         description:
           'Je dessine des interfaces claires et des identités visuelles, du logo aux visuels réseaux sociaux.',
@@ -66,7 +82,7 @@ const translations = {
         features: ['UI/UX', 'Prototypage', 'Logo', 'Visuels réseaux sociaux'],
       },
       {
-        id: 3,
+        id: 4,
         title: 'Déploiement et sécurité',
         description:
           'Je mets mes projets en ligne et je les garde sécurisés et à jour.',
@@ -74,7 +90,7 @@ const translations = {
         features: ['Mise en ligne', 'Mises à jour', 'Sécurité', 'Suivi'],
       },
       {
-        id: 4,
+        id: 5,
         title: 'Paiement mobile et IA',
         description:
           "J'intègre le paiement mobile et, quand c'est vraiment utile, des fonctions d'IA simples.",

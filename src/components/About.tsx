@@ -9,7 +9,7 @@ const translations = {
     label: 'WHO I AM',
     title: 'I like seeing a product through, end to end.',
     paragraphs: [
-      "I'm Stéphane Badiane, a full-stack developer and designer based in Dakar. For more than 5 years, I've been designing websites and applications for real projects, from the interface through to launch.",
+      "I'm Stéphane Badiane, a mobile and full-stack developer and designer based in Dakar. For more than 5 years, I've been designing websites and applications for real projects, and I now build mobile apps for iOS and Android, from the interface through to launch.",
       "I draw the interface, write the code, then follow the product once it's in real users' hands. That's how LaB, RestoPro and Emargix were built.",
     ],
     cta: 'See my work',
@@ -19,7 +19,7 @@ const translations = {
     label: 'QUI JE SUIS',
     title: "J'aime suivre un produit de bout en bout.",
     paragraphs: [
-      "Je suis Stéphane Badiane, développeur full-stack et designer à Dakar. Depuis plus de 5 ans, je conçois des sites et des applications pour des projets concrets, de l'interface jusqu'à la mise en ligne.",
+      "Je suis Stéphane Badiane, développeur mobile et full-stack, et designer, à Dakar. Depuis plus de 5 ans, je conçois des sites et des applications pour des projets concrets, et je développe aujourd'hui des apps mobiles iOS et Android, de l'interface jusqu'à la mise en ligne.",
       "Je dessine l'interface, j'écris le code, puis je suis le produit une fois entre les mains de vrais utilisateurs. C'est comme ça que LaB, RestoPro et Emargix ont été construits.",
     ],
     cta: 'Voir mes projets',

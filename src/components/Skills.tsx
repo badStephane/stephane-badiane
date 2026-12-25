@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Code, Palette, Database, Server, Globe } from 'lucide-react';
+import { Code, Palette, Database, Server, Globe, Smartphone } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 import Reveal from './Reveal';
 import SectionLabel from './ui/SectionLabel';
@@ -16,16 +16,24 @@ const translations = {
   en: {
     label: 'TECHNICAL EXPERTISE',
     title: 'SKILLS & TECHNOLOGIES',
-    description: 'The tools I work with, across front end, back end and design.',
+    description: 'The tools I work with, across mobile, front end, back end and design.',
   },
   fr: {
     label: 'EXPERTISE TECHNIQUE',
     title: 'COMPÉTENCES & TECHNOLOGIES',
-    description: "Les outils avec lesquels je travaille, du front au back en passant par le design.",
+    description: "Les outils avec lesquels je travaille : mobile, front, back et design.",
   },
 };
 
 const skillCategories = {
+  mobile: {
+    title: { fr: 'Mobile', en: 'Mobile' },
+    icon: <Smartphone size={22} />,
+    skills: [
+      { name: 'Flutter', logo: '/skills/flutter.svg', tier: 'intermediate' },
+      { name: 'Dart', logo: '/skills/dart.svg', tier: 'intermediate' },
+    ],
+  },
   backend: {
     title: { fr: 'Backend', en: 'Backend' },
     icon: <Code size={22} />,
@@ -82,7 +90,7 @@ type CategoryKey = keyof typeof skillCategories;
 const Skills = () => {
   const { language } = useLanguage();
   const t = translations[language];
-  const [activeCategory, setActiveCategory] = useState<CategoryKey>('backend');
+  const [activeCategory, setActiveCategory] = useState<CategoryKey>('mobile');
   const active = skillCategories[activeCategory];
 
   return (
