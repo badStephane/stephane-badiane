@@ -8,25 +8,25 @@ import { DURATION, EASE_OUT_EXPO, TRANSITION_REVEAL } from '../motion/tokens';
 const translations = {
   en: {
     kicker: 'STÉPHANE BADIANE · DAKAR',
-    titleLine1: 'FULL-STACK',
+    titleLine1: 'MOBILE & WEB',
     titleLine2: 'DEVELOPER',
     titleLine3: '& DESIGNER',
     description:
-      "I design and build web applications, from the first mockup to launch. Here you'll find my projects, the tools I use and how to reach me.",
+      "I design and build mobile and web applications, from the first mockup to launch. Here you'll find my projects, the tools I use and how to reach me.",
     viewWork: 'View my work',
     contact: 'Contact me',
-    alt: 'Stéphane Badiane, développeur full-stack et designer',
+    alt: 'Stéphane Badiane, développeur mobile et web, designer',
   },
   fr: {
     kicker: 'STÉPHANE BADIANE · DAKAR',
     titleLine1: 'DÉVELOPPEUR',
-    titleLine2: 'FULL-STACK',
+    titleLine2: 'MOBILE & WEB',
     titleLine3: 'ET DESIGNER',
     description:
-      "Je conçois et je développe des applications web, de la première maquette à la mise en ligne. Ici, vous trouverez mes projets, les outils que j'utilise et comment me joindre.",
+      "Je conçois et je développe des applications mobiles et web, de la première maquette à la mise en ligne. Ici, vous trouverez mes projets, les outils que j'utilise et comment me joindre.",
     viewWork: 'Voir mes projets',
     contact: 'Me contacter',
-    alt: 'Stéphane Badiane, développeur full-stack et designer',
+    alt: 'Stéphane Badiane, développeur mobile et web, designer',
   },
 };
 

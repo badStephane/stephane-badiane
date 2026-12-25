@@ -66,6 +66,20 @@ export const projects: Project[] = [
     },
   },
   {
+    id: 11,
+    title: 'kaquiz · Localisation entre amis',
+    image: '/projects/kaquiz.webp',
+    logo: '/projects/logos/kaquiz.svg',
+    coverLogo: true,
+    url: 'https://github.com/badStephane/kaquiz',
+    tech: ['Flutter', 'Dart', 'Go', 'PostgreSQL', 'Google Sign-In'],
+    year: '2026',
+    description: {
+      fr: "Application mobile iOS et Android pour voir où sont ses amis : connexion Google, recherche par e-mail, demandes d'amis, carte des dernières positions envoyées toutes les 5 secondes, alertes de proximité et « Faire signe ». API en Go avec PostgreSQL, testée en continu.",
+      en: 'iOS and Android app to see where your friends are: Google sign-in, search by email, friend requests, a map of last positions sent every 5 seconds, proximity alerts and waves. Go API backed by PostgreSQL, with continuous integration.',
+    },
+  },
+  {
     id: 4,
     title: 'RestoPro · Gestion de restaurant',
     image: '/projects/restopro.webp',

@@ -7,7 +7,7 @@ import { EASE_OUT_EXPO, SPRING_PRESS } from '../motion/tokens';
 
 const translations = {
   en: {
-    baseline: 'Full-stack developer and designer in Dakar. I build web products, from design to deployment.',
+    baseline: 'Mobile and full-stack developer and designer in Dakar. I build mobile and web products, from design to deployment.',
     navigation: 'NAVIGATION',
     connect: 'CONNECT',
     navLinks: [
@@ -20,7 +20,7 @@ const translations = {
     scrollTop: 'Back to top',
   },
   fr: {
-    baseline: 'Développeur full-stack et designer à Dakar. Je construis des produits web, du design au déploiement.',
+    baseline: 'Développeur mobile et full-stack, et designer, à Dakar. Je construis des produits mobiles et web, du design au déploiement.',
     navigation: 'NAVIGATION',
     connect: 'CONNECT',
     navLinks: [
